@@ -76,9 +76,9 @@ ccnl_addr2ascii(sockunion *su)
 #if !(defined(__FreeBSD__) || defined(__APPLE__))
     case AF_PACKET: {
         struct sockaddr_ll *ll = &su->linklayer;
-        strcpy(result, ll2ascii(ll->sll_addr, ll->sll_halen & 0x0f));
-        sprintf(result+strlen(result), "/0x%04x",
-            ntohs(ll->sll_protocol));
+        const char *addr = ll2ascii(ll->sll_addr, ll->sll_halen & 0x0f);
+        snprintf(result, sizeof(result), "%s/0x%04x",
+                 addr ? addr : "(invalid)", ntohs(ll->sll_protocol));
         return result;
     }
 #endif
@@ -195,7 +195,7 @@ ccnl_addr_cmp(sockunion *s1, sockunion *s2)
 char*
 ll2ascii(unsigned char *addr, size_t len)
 {
-    if ((len <= CCNL_LLADDR_STR_MAX_LEN) && (addr)) {
+    if ((len <= CCNL_LLADDR_STR_MAX_LEN / 3) && (addr)) {
         size_t i;
         static char out[CCNL_LLADDR_STR_MAX_LEN + 1] = { 0 };
 
